@@ -232,14 +232,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare.outputs.tag }}
         run: |
-          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release $TAG already exists."
-            exit 0
-          fi
+          # Checked before "already exists" too: the homebrew job publishes the
+          # tag's archive, which must be the commit this run tested.
           if tagged="$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha 2>/dev/null)"; then
             if [ "$tagged" != "$GITHUB_SHA" ]; then
               echo "::error::The tag $TAG points at $tagged, not at $GITHUB_SHA."
               exit 1
+            fi
+            if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "Release $TAG already exists."
+              exit 0
             fi
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag \
               --title "$TAG" --notes-file release-notes.md
