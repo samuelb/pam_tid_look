@@ -630,6 +630,7 @@ check_touchid() {
         source "$1"
         eval "$(declare -f touchid_check |
             sed "s|/usr/bin/sudo -n -u \"\$user\" -- /usr/bin/sudo -S -k /usr/bin/true|/bin/bash -c \"\$FAKE\"|")"
+        declare -f touchid_check | grep -q FAKE || { echo "the sudo command was not replaced"; exit; }
         TOUCHID_WAIT=2
         if touchid_check "$W"; then echo "check passed"; else echo "check failed: $check_error"; fi
     ' _ "$installer" 2>&1) || status=$?
