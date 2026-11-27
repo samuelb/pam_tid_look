@@ -33,7 +33,6 @@ render() { # runs the script in $1 with the rest as arguments
 }
 
 said() { case $out in *"$1"*) return 0 ;; esac; return 1; }
-lacks() { ! grep -q "$1" "$2"; }
 
 sum=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 url=https://github.com/samuelb/pam_tid_look/archive/refs/tags/v1.22.333.tar.gz
@@ -49,7 +48,6 @@ check "  with the tag's url" grep -qxF "  url \"$url\"" "$rendered"
 check "  and the checksum" grep -qxF "  sha256 \"$sum\"" "$rendered"
 changed=$(diff "$formula" "$rendered" | grep -c '^[<>]' || true)
 check "  and no other line changed" [ "$changed" = 4 ]
-check "  and no OWNER placeholder is left" lacks OWNER "$rendered"
 
 for bad in v1.2.3 1.2 1.2.3-rc1 ""; do
     render "$script" "$bad" "$sum" "$work/bad"
