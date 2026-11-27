@@ -47,8 +47,9 @@ static int check_module(const char *path) {
 }
 
 static int check_policy(const char *path) {
-    const char *service = path + strlen(kPolicyDir);
-    if (strncmp(path, kPolicyDir, strlen(kPolicyDir)) != 0 || *service == '\0' || strchr(service, '/')) {
+    /* Past the prefix only once it is known to be there: further would point outside a shorter path. */
+    const char *service = strncmp(path, kPolicyDir, strlen(kPolicyDir)) == 0 ? path + strlen(kPolicyDir) : NULL;
+    if (!service || *service == '\0' || strchr(service, '/')) {
         fprintf(stderr, "%s: the policy must be a file in %s\n", path, kPolicyDir);
         return 2;
     }
