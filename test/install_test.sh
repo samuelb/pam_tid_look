@@ -580,6 +580,16 @@ check "  not a link" [ ! -L "$M" ]
 
 setup
 run install
+break_module
+FAKE_ROOT=1 run rescue
+FAKE_SUDO=broken FAKE_ROOT=1 run rescue
+check "a second rescue over Apple's module fails" [ "$status" = 1 ]
+check "  and says why" said "already Apple's pam_tid.so"
+check "  and keeps the module the first one kept" grep -q BROKEN "$W/Security/pam_tid_look/.pam_tid_look.so.broken"
+check "  and the link" [ "$(readlink "$M")" = "$W/apple/pam_tid.so.2" ]
+
+setup
+run install
 rm -rf "$W/Security/pam_tid_look"
 FAKE_ROOT=1 run rescue
 check "rescue when the module is gone succeeds" [ "$status" = 0 ]

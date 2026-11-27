@@ -896,7 +896,11 @@ rescue_as_root() {
         "$before" "See \"Break glass\" in the README."
     [ -f "$APPLE_TID" ] || die "$APPLE_TID is missing, so there is nothing to replace the module with." \
         "See \"Break glass\" in the README."
-    if [ "$started" = 1 ] && is_apple_module; then
+    # Replacing Apple's module with itself cannot help, and would overwrite
+    # the module an earlier rescue kept in BROKEN.
+    if is_apple_module; then
+        [ "$started" = 1 ] || die "$MODULE is already Apple's pam_tid.so, so pam_tid_look is not what stops sudo." \
+            "$before" "See \"Break glass\" in the README."
         say "$MODULE is already Apple's pam_tid.so, so pam_tid_look is not what fails. See \"Break glass\" in the README."
         return 0
     fi
