@@ -133,7 +133,9 @@ static NSString *run_self(char **argv, char **envp) {
     for (ssize_t n; (n = read(fds[0], buf, sizeof buf)) > 0;) [out appendBytes:buf length:(NSUInteger)n];
     close(fds[0]);
     if (err != 0) return @"(cannot run)";
-    waitpid(pid, NULL, 0);
+    int status;
+    /* A child that crashed after printing must not pass for one that finished. */
+    if (waitpid(pid, &status, 0) != pid || !WIFEXITED(status) || WEXITSTATUS(status) != 0) return @"(child failed)";
     return [[NSString alloc] initWithData:out encoding:NSUTF8StringEncoding] ?: @"(not UTF-8)";
 }
 
