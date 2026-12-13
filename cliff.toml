@@ -1,13 +1,11 @@
-# git-cliff configuration (https://git-cliff.org). The release workflow
-# (.github/workflows/release.yml) uses it to compute the next version from the
-# commits since the last tag and to write the release notes.
+# git-cliff configuration (https://git-cliff.org) for the release notes.
+# The same file works in every repository: the compare link reads the
+# repository from GITHUB_REPOSITORY, which GitHub Actions always sets. For a
+# local preview, run: GITHUB_REPOSITORY=OWNER/REPO git-cliff --latest
 #
-# Commits follow Conventional Commits (feat:, fix:, docs:, refactor:, perf:,
-# test:, chore:, ci:, build:). Others land in "Other" rather than being
-# dropped. Before 1.0.0, feat: bumps the minor version and fix: the patch
-# version; a breaking change (feat!: or BREAKING CHANGE:) bumps the major one.
-#
-# Follows cliff.toml in https://github.com/samuelb/somad.
+# Commits are expected to follow Conventional Commits (feat:, fix:, docs:,
+# refactor:, perf:, test:, chore:, ci:, build:). Anything else lands in the
+# "Other" group rather than being dropped.
 
 [changelog]
 header = "## Changes\n"
@@ -19,19 +17,22 @@ body = """
 {% endfor %}\
 {% endfor %}
 {% if previous.version %}\
-**Full Changelog**: https://github.com/samuelb/pam_tid_look/compare/{{ previous.version }}...{{ version }}
+**Full Changelog**: https://github.com/{{ get_env(name="GITHUB_REPOSITORY", default="OWNER/REPO") }}/compare/{{ previous.version }}...{{ version }}
 {% endif %}\
 """
 trim = true
 
 [git]
 conventional_commits = true
+# Keep non-conforming commits (they fall through to the "Other" parser below)
+# instead of silently dropping them.
 filter_unconventional = false
 protect_breaking_commits = true
 filter_commits = false
 tag_pattern = "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
 sort_commits = "newest"
 commit_parsers = [
+  { message = "^Release v", skip = true },
   { message = "^Merge ", skip = true },
   { message = "^feat[(!:]", group = "<!-- 0 -->Features" },
   { message = "^fix[(!:]", group = "<!-- 1 -->Bug Fixes" },
@@ -42,7 +43,3 @@ commit_parsers = [
   { message = "^(build|ci|chore)[(!:]", group = "<!-- 6 -->Miscellaneous" },
   { message = ".*", group = "<!-- 7 -->Other" },
 ]
-
-[bump]
-# The version of the first release, when no tag exists yet.
-initial_tag = "v0.1.0"
