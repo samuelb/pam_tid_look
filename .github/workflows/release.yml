@@ -284,7 +284,7 @@ jobs:
     needs: [prepare, homebrew]
     permissions:
       contents: read
-    uses: samuelb/homebrew-tap/.github/workflows/publish.yml@f009c289e3674e0aee1c6f0ca4d93199cdc6b8cb # main, 2026-11-13
+    uses: samuelb/homebrew-tap/.github/workflows/publish.yml@aa941790dfd0516f1cd5fb2fad49ca72d890789b # v1.0.0
     with:
       artifact_name: homebrew-tap-files
       commit_message: "pam_tid_look ${{ needs.prepare.outputs.tag }}"

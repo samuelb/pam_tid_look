@@ -1,0 +1,36 @@
+# Configure Dependabot here, not in the repository settings. This file also
+# decides how security updates are grouped: the repository's "Grouped
+# security updates" setting only affects ecosystems this file doesn't list.
+#
+# Version updates run weekly. Minor and patch bumps come as one PR. Majors
+# come one PR each, since they need a closer look. They wait a week after a
+# release (`cooldown`), since a compromised release is usually caught and
+# pulled within days.
+#
+# Security updates skip the cooldown. Patch-level fixes come as one PR. Minor
+# and major fixes come one PR each.
+#
+# Actions are the only ecosystem: the module is built with make and has no
+# package manager, and Dependabot doesn't update Homebrew formulas. The
+# commit prefix `ci` is a Conventional Commit, so git-cliff files the updates
+# under Miscellaneous.
+version: 2
+updates:
+  # Includes the pinned reusable workflow of samuelb/homebrew-tap.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+    assignees:
+      - "samuelb"
+    groups:
+      actions-minor-patch:
+        update-types: ["minor", "patch"]
+      actions-security-patch:
+        applies-to: security-updates
+        update-types: ["patch"]
